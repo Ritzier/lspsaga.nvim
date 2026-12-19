@@ -101,12 +101,12 @@ function def:apply_maps(bufnr)
         if not config.definition.save_pos then
           pos = {
             start.line + 1,
-            lsp.util._get_line_byte_from_position(0, start, client.offset_encoding),
+            util.get_line_byte_from_position(0, start, client.offset_encoding),
           }
         end
         api.nvim_win_set_cursor(0, pos)
         local width = #api.nvim_get_current_line()
-        local col_pos = vim.fn.col('.')
+        local col_pos = api.nvim_win_get_cursor(0)[2]
         beacon({ pos[1] - 1, col_pos }, width - col_pos)
       end)
     else
@@ -286,11 +286,7 @@ function def:peek_handler(result, context)
   end
   api.nvim_win_set_cursor(node.winid, {
     node.selectionRange.start.line + 1,
-    lsp.util._get_line_byte_from_position(
-      node.bufnr,
-      node.selectionRange.start,
-      client.offset_encoding
-    ),
+    util.get_line_byte_from_position(node.bufnr, node.selectionRange.start, client.offset_encoding),
   })
   self:apply_maps(node.bufnr)
   self.list[#self.list + 1] = node
@@ -316,10 +312,10 @@ function def:goto_handler(result, context, args)
 
   api.nvim_win_set_cursor(0, {
     range.start.line + 1,
-    lsp.util._get_line_byte_from_position(target_bufnr, range.start, client.offset_encoding),
+    util.get_line_byte_from_position(target_bufnr, range.start, client.offset_encoding),
   })
   local width = #api.nvim_get_current_line()
-  local col_pos = vim.fn.col('.')
+  local col_pos = api.nvim_win_get_cursor(0)[2]
   beacon({ range.start.line, col_pos }, width - col_pos)
 end
 
